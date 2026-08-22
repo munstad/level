@@ -1,0 +1,14 @@
+from django.contrib.auth.views import LogoutView
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
+    path("quest/new/", views.quest_create, name="quest_create"),
+    path("quest/<int:pk>/complete/", views.quest_complete, name="quest_complete"),
+    path("quest/<int:pk>/delete/", views.quest_delete, name="quest_delete"),
+    path("register/", views.RegisterView.as_view(), name="register"),
+    path("login/", views.CustomLoginView.as_view(), name="login"),
+    path("logout/", LogoutView.as_view(next_page="login"), name="logout"),
+]

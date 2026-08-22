@@ -1,0 +1,22 @@
+{% extends "quests/base.html" %}
+{% block title %}Новый квест — LevelUp{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <h2 style="color: var(--accent); margin-top:0;">🆕 Новый квест</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="field-hint">{{ field.help_text }}</div>{% endif %}
+            {% if field.errors %}<div class="field-errors">⚠️ {{ field.errors|join:", " }}</div>{% endif %}
+        {% endfor %}
+        <div class="field-hint">🔁 Выбери "Ежедневный" повтор для привычек, которые нужно делать каждый день — квест будет появляться заново утром после выполнения.</div>
+        <div style="display:flex; gap:10px; margin-top: 6px;">
+            <button class="btn" type="submit">✅ Создать</button>
+            <a class="btn ghost" href="{% url 'dashboard' %}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "quests/base.html" %}
+{% block title %}Квесты — LevelUp{% endblock %}
+
+{% block content %}
+<div class="day-line">
+    🔥 Стрик <b>{{ streak }}</b> {% if streak == 1 %}день{% elif streak >= 2 and streak <= 4 %}дня{% else %}дней{% endif %} подряд
+    · ✅ сегодня выполнено: <b>{{ completed_today }}</b>
+</div>
+
+<div class="panel">
+    <div class="profile-row">
+        <div class="level-badge">🏆 {{ profile.level }} УР</div>
+        <div class="profile-info">
+            <div class="name">👤 {{ user.username }} <span class="rank-title">· {{ profile.rank_title }}</span></div>
+            <div class="coins">🪙 {{ profile.coins }}</div>
+            <div class="bar-track"><div class="bar-fill" style="width: {{ profile.progress_percent }}%"></div></div>
+            <div class="xp-label">⚡ {{ profile.xp }} / {{ profile.xp_to_next_level }} XP</div>
+        </div>
+        <form method="post" action="{% url 'logout' %}" class="plain">
+            {% csrf_token %}
+            <button class="btn ghost" type="submit">🚪 Выйти</button>
+        </form>
+    </div>
+</div>
+
+<div class="cat-filters">
+    <a href="{% url 'dashboard' %}" class="{% if not active_category and not only_daily %}active{% endif %}">🗂 Все</a>
+    {% for value, label, icon in categories %}
+        <a href="?category={{ value }}" class="{% if active_category == value %}active{% endif %}">{{ icon }} {{ label }}</a>
+    {% endfor %}
+    <a href="?daily=1" class="{% if only_daily %}active{% endif %}">🔁 Ежедневные</a>
+</div>
+
+{% if quests %}
+    {% for quest in quests %}
+        <div class="quest-card {% if quest.is_legendary %}legendary{% endif %} {% if quest.is_daily and quest.done_today %}done-today{% endif %}">
+            <div>
+                <span class="rank-chip">{{ quest.rank_icon }} {{ quest.rank }}</span>
+                {% if quest.is_daily %}<span class="daily-chip">🔁 Ежедневный</span>{% endif %}
+                <span class="quest-title">{{ quest.category_icon }} {{ quest.title }}</span>
+                {% if quest.description %}<div class="quest-meta">{{ quest.description }}</div>{% endif %}
+                <div class="quest-meta">
+                    {{ quest.get_category_display }} · ⚡ +{{ quest.xp_reward }} XP · 🪙 +{{ quest.coin_reward }}
+                    {% if quest.deadline %} · ⏰ до {{ quest.deadline|date:"d.m H:i" }}{% endif %}
+                </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+                {% if quest.is_daily and quest.done_today %}
+                    <span class="btn ghost done-badge">✅ Сделано сегодня</span>
+                {% else %}
+                    <form method="post" action="{% url 'quest_complete' quest.pk %}" class="plain">
+                        {% csrf_token %}
+                        <button class="btn" type="submit">✅ Выполнить</button>
+                    </form>
+                {% endif %}
+                <form method="post" action="{% url 'quest_delete' quest.pk %}" class="plain">
+                    {% csrf_token %}
+                    <button class="btn danger" type="submit">🗑</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty">🗺 Активных квестов нет. Добавь новый — жми на ➕.</div>
+{% endif %}
+
+<a href="{% url 'quest_create' %}" class="fab">➕</a>
+{% endblock %}
